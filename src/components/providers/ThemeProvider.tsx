@@ -21,10 +21,8 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     setMounted(true);
     const saved = localStorage.getItem('portfolio-theme') as Theme | null;
-    if (saved) {
+    if (saved === 'light' || saved === 'dark') {
       setTheme(saved);
-    } else if (window.matchMedia('(prefers-color-scheme: light)').matches) {
-      setTheme('light');
     }
   }, []);
 

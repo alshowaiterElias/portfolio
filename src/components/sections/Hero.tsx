@@ -145,15 +145,17 @@ export default function Hero() {
         {/* Direct Contact Info (Email & WhatsApp Phone) */}
         <motion.div
           variants={childVariants}
-          className="flex flex-wrap items-center justify-center gap-4 sm:gap-6 mt-5 mb-6"
+          className="flex flex-wrap items-center justify-center gap-4 sm:gap-5"
+          style={{ marginTop: '15px', marginBottom: '15px' }}
         >
           <a
             href={`mailto:${personal.email}`}
-            className="flex items-center gap-2 px-4 py-2 rounded-full text-sm font-medium transition-all duration-300 hover:scale-105"
+            className="flex items-center gap-2.5 rounded-full text-sm font-medium transition-all duration-300 hover:scale-105"
             style={{
               background: 'var(--accent-glow)',
               color: 'var(--text-primary)',
               border: '1px solid var(--border)',
+              padding: '10px 18px',
             }}
           >
             <Mail size={15} style={{ color: 'var(--accent)' }} />
@@ -163,11 +165,12 @@ export default function Hero() {
             href={personal.whatsappUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="flex items-center gap-2 px-4 py-2 rounded-full text-sm font-medium transition-all duration-300 hover:scale-105"
+            className="flex items-center gap-2.5 rounded-full text-sm font-medium transition-all duration-300 hover:scale-105"
             style={{
               background: 'var(--accent-glow)',
               color: 'var(--text-primary)',
               border: '1px solid var(--border)',
+              padding: '10px 18px',
             }}
           >
             <Phone size={15} style={{ color: 'var(--accent)' }} />
