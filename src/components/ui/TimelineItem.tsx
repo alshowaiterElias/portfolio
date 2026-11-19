@@ -45,7 +45,7 @@ export default function TimelineItem({ experience, index }: TimelineItemProps) {
       </div>
 
       {/* Content */}
-      <div className="glass-card rounded-xl flex-grow" style={{ maxWidth: '600px', padding: '2.5rem' }}>
+      <div className="glass-card rounded-xl flex-grow" style={{ padding: '1.75rem' }}>
         <span
           className="text-xs font-medium tracking-wider uppercase"
           style={{ color: 'var(--accent)', fontFamily: 'var(--font-mono)' }}

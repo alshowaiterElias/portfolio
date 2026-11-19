@@ -18,7 +18,7 @@ const en = {
       'I craft elegant digital experiences with modern technologies. Passionate about building products that make a real impact.',
     viewProjects: 'View Projects',
     contactMe: 'Contact Me',
-    downloadResume: 'Download Resume',
+    downloadResume: 'Download CV',
     scrollDown: 'Scroll to explore',
   },
   about: {
@@ -43,6 +43,7 @@ const en = {
     liveDemo: 'Live Demo',
     sourceCode: 'Source Code',
     viewAll: 'View All Projects',
+    underDevelopment: 'Under Development',
   },
   skills: {
     label: 'Tech Stack',
@@ -62,6 +63,8 @@ const en = {
     title: 'Experience &',
     titleHighlight: 'Milestones',
     present: 'Present',
+    engineeringTitle: 'Engineering & Milestones',
+    teachingTitle: 'Teaching Career',
   },
   contact: {
     label: "Let's Connect",

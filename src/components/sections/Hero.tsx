@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
-import { ArrowDown, Download, Send, Eye } from 'lucide-react';
+import { ArrowDown, Download, Send, Eye, Mail, Phone } from 'lucide-react';
 import { useLanguage } from '@/components/providers/LanguageProvider';
 import { personal } from '@/data/personal';
 
@@ -134,12 +134,44 @@ export default function Hero() {
           </a>
           <a
             href={personal.resumeUrl}
-            target="_blank"
-            rel="noopener noreferrer"
+            download="CV Elias Alshowaiter - Latest.pdf"
             className="btn-secondary"
           >
             <Download size={18} />
             {dict.hero.downloadResume}
+          </a>
+        </motion.div>
+
+        {/* Direct Contact Info (Email & WhatsApp Phone) */}
+        <motion.div
+          variants={childVariants}
+          className="flex flex-wrap items-center justify-center gap-4 sm:gap-6 mt-5 mb-6"
+        >
+          <a
+            href={`mailto:${personal.email}`}
+            className="flex items-center gap-2 px-4 py-2 rounded-full text-sm font-medium transition-all duration-300 hover:scale-105"
+            style={{
+              background: 'var(--accent-glow)',
+              color: 'var(--text-primary)',
+              border: '1px solid var(--border)',
+            }}
+          >
+            <Mail size={15} style={{ color: 'var(--accent)' }} />
+            <span>{personal.email}</span>
+          </a>
+          <a
+            href={personal.whatsappUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="flex items-center gap-2 px-4 py-2 rounded-full text-sm font-medium transition-all duration-300 hover:scale-105"
+            style={{
+              background: 'var(--accent-glow)',
+              color: 'var(--text-primary)',
+              border: '1px solid var(--border)',
+            }}
+          >
+            <Phone size={15} style={{ color: 'var(--accent)' }} />
+            <span dir="ltr">{personal.phone}</span>
           </a>
         </motion.div>
 

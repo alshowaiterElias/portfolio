@@ -45,6 +45,7 @@ const ar: Dictionary = {
     liveDemo: 'عرض مباشر',
     sourceCode: 'الكود المصدري',
     viewAll: 'عرض جميع المشاريع',
+    underDevelopment: 'قيد التطوير',
   },
   skills: {
     label: 'التقنيات',
@@ -64,6 +65,8 @@ const ar: Dictionary = {
     title: 'الخبرة و',
     titleHighlight: 'الإنجازات',
     present: 'الحالي',
+    engineeringTitle: 'الهندسة والإنجازات',
+    teachingTitle: 'المسيرة التدريسية',
   },
   contact: {
     label: 'تواصل معي',

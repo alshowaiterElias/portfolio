@@ -1,11 +1,10 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useRef, type MouseEvent } from 'react';
 import { motion } from 'framer-motion';
-import { ExternalLink } from 'lucide-react';
+import { ExternalLink, ChevronLeft, ChevronRight, Wrench } from 'lucide-react';
 import { useLanguage } from '@/components/providers/LanguageProvider';
 import type { Project } from '@/data/projects';
-import { useRef, type MouseEvent } from 'react';
 import ImageLightbox, { ZoomOverlay } from '@/components/ui/ImageLightbox';
 
 function GithubIcon({ size = 14 }: { size?: number }) {
@@ -26,13 +25,18 @@ export default function ProjectCard({ project, index }: ProjectCardProps) {
   const cardRef = useRef<HTMLDivElement>(null);
   const [imgError, setImgError] = useState(false);
   const [lightboxOpen, setLightboxOpen] = useState(false);
+  const [imageIndex, setImageIndex] = useState(0);
 
   const title = locale === 'ar' ? project.titleAr : project.title;
   const description = locale === 'ar' ? project.descriptionAr : project.description;
 
+  const images = project.images && project.images.length > 0 ? project.images : [project.image];
+  const currentImage = images[imageIndex] ?? project.image;
+  const hasMultipleImages = images.length > 1;
+
   const hasLiveUrl = project.liveUrl && project.liveUrl !== '#';
   const hasGithubUrl = project.githubUrl && project.githubUrl !== '#';
-  const hasImage = project.image && !imgError;
+  const hasImage = Boolean(currentImage) && !imgError;
 
   const handleMouseMove = (e: MouseEvent<HTMLDivElement>) => {
     if (!cardRef.current) return;
@@ -58,15 +62,15 @@ export default function ProjectCard({ project, index }: ProjectCardProps) {
         {/* Image Section */}
         <div
           className="relative overflow-hidden flex-shrink-0"
-          style={{ height: '180px', background: 'var(--bg-tertiary)', cursor: hasImage ? 'pointer' : 'default' }}
+          style={{ height: '220px', background: 'var(--bg-tertiary)', cursor: hasImage ? 'pointer' : 'default' }}
           onClick={() => hasImage && setLightboxOpen(true)}
         >
           {hasImage ? (
             <>
               <img
-                src={project.image}
+                src={currentImage}
                 alt={title}
-                className="absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                className="absolute inset-0 w-full h-full object-cover object-top transition-transform duration-500 group-hover:scale-105"
                 onError={() => setImgError(true)}
               />
               <ZoomOverlay />
@@ -83,86 +87,177 @@ export default function ProjectCard({ project, index }: ProjectCardProps) {
               </span>
             </div>
           )}
+
+          {project.underDevelopment && (
+            <div
+              className="absolute top-3 end-3 z-10 flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold"
+              style={{
+                background: 'rgba(20, 20, 24, 0.85)',
+                color: '#f59e0b',
+                border: '1px solid rgba(245, 158, 11, 0.45)',
+                backdropFilter: 'blur(8px)',
+              }}
+            >
+              <Wrench size={12} />
+              {dict.projects.underDevelopment}
+            </div>
+          )}
+
+          {hasMultipleImages && (
+            <>
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setImgError(false);
+                  setImageIndex((prev) => (prev - 1 + images.length) % images.length);
+                }}
+                className="absolute left-2 top-1/2 -translate-y-1/2 z-10 w-7 h-7 rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-200 cursor-pointer"
+                style={{
+                  background: 'rgba(0, 0, 0, 0.6)',
+                  color: '#fff',
+                  border: '1px solid rgba(255, 255, 255, 0.2)',
+                }}
+                aria-label="Previous screenshot"
+              >
+                <ChevronLeft size={14} />
+              </button>
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setImgError(false);
+                  setImageIndex((prev) => (prev + 1) % images.length);
+                }}
+                className="absolute right-2 top-1/2 -translate-y-1/2 z-10 w-7 h-7 rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-200 cursor-pointer"
+                style={{
+                  background: 'rgba(0, 0, 0, 0.6)',
+                  color: '#fff',
+                  border: '1px solid rgba(255, 255, 255, 0.2)',
+                }}
+                aria-label="Next screenshot"
+              >
+                <ChevronRight size={14} />
+              </button>
+              <div className="absolute bottom-2.5 left-1/2 -translate-x-1/2 z-10 flex items-center gap-1.5 px-2 py-1 rounded-full" style={{ background: 'rgba(0, 0, 0, 0.45)' }}>
+                {images.map((_, idx) => (
+                  <button
+                    key={idx}
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setImgError(false);
+                      setImageIndex(idx);
+                    }}
+                    className="w-1.5 h-1.5 rounded-full transition-all cursor-pointer"
+                    style={{
+                      background: idx === imageIndex ? 'var(--accent)' : 'rgba(255, 255, 255, 0.45)',
+                      transform: idx === imageIndex ? 'scale(1.25)' : 'scale(1)',
+                    }}
+                    aria-label={`Screenshot ${idx + 1}`}
+                  />
+                ))}
+              </div>
+            </>
+          )}
+
           <div
             className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none"
             style={{ background: 'var(--accent-glow)' }}
           />
         </div>
 
-      {/* Content — generous padding */}
-      <div className="flex flex-col flex-grow" style={{ padding: '1rem 1.5rem' }}>
-        <h3
-          className="text-lg font-bold mb-3"
-          style={{ color: 'var(--text-primary)' }}
-        >
-          {title}
-        </h3>
-        <p
-          className="text-sm leading-relaxed mb-6 flex-grow"
-          style={{ color: 'var(--text-secondary)' }}
-        >
-          {description}
-        </p>
-
-        {/* Tech Stack */}
-        <div className="flex flex-wrap gap-2 mb-6">
-          {project.techStack.map((tech) => (
-            <span
-              key={tech}
-              className="px-2.5 py-1 rounded-md text-xs font-medium"
-              style={{
-                background: 'var(--accent-glow)',
-                color: 'var(--accent)',
-                border: '1px solid var(--accent-glow-strong)',
-                fontFamily: 'var(--font-mono)',
-                fontSize: '0.7rem',
-                marginBottom: "5px",
-                padding: "5px"
-              }}
+        {/* Content — generous padding */}
+        <div className="flex flex-col flex-grow" style={{ padding: '1rem 1.5rem' }}>
+          <div className="flex items-center justify-between gap-2 mb-3">
+            <h3
+              className="text-lg font-bold"
+              style={{ color: 'var(--text-primary)' }}
             >
-              {tech}
-            </span>
-          ))}
-        </div>
-
-        {/* Links */}
-        {(hasLiveUrl || hasGithubUrl) && (
-          <div
-            className="flex items-center gap-5 pt-5"
-            style={{ borderTop: '1px solid var(--border)', marginTop: "10px" }}
-          >
-            {hasLiveUrl && (
-              <a
-                href={project.liveUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex items-center gap-2 text-sm font-medium transition-colors duration-300 hover:opacity-80"
-                style={{ color: 'var(--accent)' }}
-              >
-                <ExternalLink size={14} />
-                {dict.projects.liveDemo}
-              </a>
-            )}
-            {hasGithubUrl && (
-              <a
-                href={project.githubUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex items-center gap-2 text-sm font-medium transition-colors duration-300 hover:opacity-80"
-                style={{ color: 'var(--text-secondary)' }}
-              >
-                <GithubIcon size={14} />
-                {dict.projects.sourceCode}
-              </a>
-            )}
+              {title}
+            </h3>
           </div>
-        )}
-      </div>
-    </motion.div>
+          <p
+            className="text-sm leading-relaxed mb-6 flex-grow"
+            style={{ color: 'var(--text-secondary)' }}
+          >
+            {description}
+          </p>
+
+          {/* Tech Stack */}
+          <div className="flex flex-wrap gap-2 mb-6">
+            {project.techStack.map((tech) => (
+              <span
+                key={tech}
+                className="px-2.5 py-1 rounded-md text-xs font-medium"
+                style={{
+                  background: 'var(--accent-glow)',
+                  color: 'var(--accent)',
+                  border: '1px solid var(--accent-glow-strong)',
+                  fontFamily: 'var(--font-mono)',
+                  fontSize: '0.7rem',
+                  marginBottom: '5px',
+                  padding: '5px',
+                }}
+              >
+                {tech}
+              </span>
+            ))}
+          </div>
+
+          {/* Links */}
+          {(hasLiveUrl || hasGithubUrl || project.underDevelopment) && (
+            <div
+              className="flex items-center gap-5 pt-5"
+              style={{ borderTop: '1px solid var(--border)', marginTop: '10px' }}
+            >
+              {hasLiveUrl && (
+                <a
+                  href={project.liveUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex items-center gap-2 text-sm font-medium transition-colors duration-300 hover:opacity-80"
+                  style={{ color: 'var(--accent)' }}
+                >
+                  <ExternalLink size={14} />
+                  {dict.projects.liveDemo}
+                </a>
+              )}
+              {hasGithubUrl && (
+                <a
+                  href={project.githubUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex items-center gap-2 text-sm font-medium transition-colors duration-300 hover:opacity-80"
+                  style={{ color: 'var(--text-secondary)' }}
+                >
+                  <GithubIcon size={14} />
+                  {dict.projects.sourceCode}
+                </a>
+              )}
+              {project.underDevelopment && !hasLiveUrl && (
+                <span
+                  className="flex items-center gap-2 text-sm font-medium"
+                  style={{ color: '#f59e0b' }}
+                >
+                  <Wrench size={14} />
+                  {dict.projects.underDevelopment}
+                </span>
+              )}
+            </div>
+          )}
+        </div>
+      </motion.div>
 
       {hasImage && (
         <ImageLightbox
-          src={project.image}
+          src={currentImage}
+          images={images}
+          currentIndex={imageIndex}
+          onIndexChange={(idx) => {
+            setImgError(false);
+            setImageIndex(idx);
+          }}
           alt={title}
           isOpen={lightboxOpen}
           onClose={() => setLightboxOpen(false)}
